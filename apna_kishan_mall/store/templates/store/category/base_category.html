@@ -1,0 +1,199 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ category }} | Apna Kishan Mall{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 1400px; margin: 0 auto; padding: 20px;">
+    <!-- Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+        <h2 class="section-title">{{ icon }} {{ category }} Products</h2>
+        <div style="display: flex; gap: 10px;">
+            <input type="text" id="searchBox" placeholder="Search {{ category|lower }}..." 
+                   style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; width: 250px;">
+            <select id="sortFilter" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+                <option value="">Sort By</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="name">Name: A to Z</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 20px; font-size: 14px; color: #666;">
+        <a href="/" style="text-decoration: none; color: #2e7d32;">Home</a> / 
+        <a href="/products/" style="text-decoration: none; color: #2e7d32;">Products</a> / 
+        <strong>{{ category }}</strong>
+    </div>
+
+    <!-- Products Grid -->
+    <div id="productContainer" class="product-grid">
+        {% if products %}
+            {% for product in products %}
+                <div class="product-card" data-price="{{ product.price }}" data-name="{{ product.name|lower }}">
+                    <a href="/product/{{ product.id }}/" style="text-decoration: none; color: inherit; display: block;">
+                        <div class="product-card-image">
+                            {% if product.image %}
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                            {% else %}
+                                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #2e7d32, #4caf50); color: white; font-size: 60px;">
+                                    🌾
+                                </div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="product-card-body">
+                        <div class="category">{{ product.category }}</div>
+                        <a href="/product/{{ product.id }}/" style="text-decoration: none; color: inherit;"><h3>{{ product.name }}</h3></a>
+                        <div class="rating">⭐⭐⭐⭐⭐ ({{ forloop.counter }} reviews)</div>
+                        <p style="font-size: 13px; color: #666; margin-bottom: 10px;">{{ product.description|truncatewords:15 }}</p>
+                        <div>
+                            <span class="price">₹{{ product.price }}</span>
+                            <span class="discount" style="margin-left: 8px;">Save 15%</span>
+                        </div>
+                        <div style="margin: 10px 0; font-size: 12px; color: #ff9800;">
+                            ✓ Stock: {{ product.stock }} units
+                        </div>
+                        <a href="/add-to-cart/{{ product.id }}/" class="btn-primary" onclick="addToCart({{ product.id }}, '{{ product.name }}'); return false;">
+                            🛒 Add to Cart
+                        </a>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="grid-column: 1/-1; text-align: center; padding: 60px 20px; background: white; border-radius: 8px;">
+                <h3 style="font-size: 24px; color: #666;">📦 No {{ category }} Available</h3>
+                <p style="color: #999; margin-top: 10px;">Please check back soon or browse other categories.</p>
+                <a href="/products/" style="display: inline-block; margin-top: 20px; padding: 12px 24px; background: #2e7d32; color: white; text-decoration: none; border-radius: 4px; font-weight: bold;">
+                    ← Back to All Products
+                </a>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Back Button -->
+    {% if products %}
+    <div style="margin-top: 40px; text-align: center;">
+        <a href="/products/" style="display: inline-block; padding: 12px 24px; background: white; color: #2e7d32; border: 2px solid #2e7d32; border-radius: 4px; text-decoration: none; font-weight: bold;">
+            ← Back to All Products
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .product-card {
+        transition: all 0.3s ease;
+    }
+
+    .product-card.hidden {
+        display: none;
+    }
+
+    @keyframes slideIn {
+        from {
+            transform: translateX(300px);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideOut {
+        from {
+            transform: translateX(0);
+            opacity: 1;
+        }
+        to {
+            transform: translateX(300px);
+            opacity: 0;
+        }
+    }
+</style>
+
+<script>
+function addToCart(productId, productName) {
+    showNotification('✓ ' + productName + ' added to cart!');
+    
+    fetch('/api/cart-count/')
+        .then(response => response.json())
+        .then(data => {
+            let cartCountElement = document.getElementById('cart-count');
+            if (cartCountElement) {
+                cartCountElement.textContent = data.count + 1;
+            }
+        })
+        .catch(error => console.log('Error:', error));
+    
+    setTimeout(() => {
+        window.location.href = '/add-to-cart/' + productId + '/';
+    }, 1000);
+}
+
+function showNotification(message) {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #4caf50;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 10000;
+        animation: slideIn 0.3s ease;
+        font-weight: bold;
+    `;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 2000);
+}
+
+// Search and Sort functionality
+document.getElementById('searchBox').addEventListener('keyup', filterAndSort);
+document.getElementById('sortFilter').addEventListener('change', filterAndSort);
+
+function filterAndSort() {
+    const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+    const sortBy = document.getElementById('sortFilter').value;
+    const cards = document.querySelectorAll('.product-card');
+    let visibleCards = [];
+
+    cards.forEach(card => {
+        const productName = card.getAttribute('data-name');
+        if (productName.includes(searchTerm)) {
+            card.classList.remove('hidden');
+            visibleCards.push(card);
+        } else {
+            card.classList.add('hidden');
+        }
+    });
+
+    // Sort if needed
+    if (sortBy) {
+        const container = document.getElementById('productContainer');
+        visibleCards.sort((a, b) => {
+            const priceA = parseInt(a.getAttribute('data-price'));
+            const priceB = parseInt(b.getAttribute('data-price'));
+            const nameA = a.getAttribute('data-name');
+            const nameB = b.getAttribute('data-name');
+
+            if (sortBy === 'price-low') return priceA - priceB;
+            if (sortBy === 'price-high') return priceB - priceA;
+            if (sortBy === 'name') return nameA.localeCompare(nameB);
+        });
+
+        visibleCards.forEach(card => container.appendChild(card));
+    }
+}
+</script>
+
+{% endblock %}

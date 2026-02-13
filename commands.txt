@@ -1,0 +1,11 @@
+step 1 :    D:\projects_jenis\apna_kishan_mall>
+
+step 2 :	python -m venv venv
+			venv\Scripts\activate
+			
+step 3 : 	python manage.py runserver
+
+step 4 :	http://127.0.0.1:8000/
+			http://127.0.0.1:8000/admin/
+
+

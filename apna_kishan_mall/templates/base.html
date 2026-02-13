@@ -1,0 +1,132 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Apna Kishan Mall - Farmers E-Commerce{% endblock %}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Apna Kishan Mall - Your trusted e-commerce platform for farmers. Get seeds, fertilizers, tools, and equipment online.">
+
+    <!-- MAIN CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="header">
+    <div class="logo">
+        🌾 <span>Apna Kishan</span> Mall
+    </div>
+    <div class="header-actions">
+        <a href="/" title="Home">🏠 Home</a>
+        <a href="/products/" title="Browse Products">🛍️ Shop</a>
+        <a href="/cart/" class="btn" title="View Cart">🛒 Cart (<span id="cart-count">0</span>)</a>
+        {% if request.session.customer_id %}
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <span style="color: #2e7d32; font-weight: bold;">👤 {{ request.session.customer_name }}</span>
+                <a href="{% url 'logout' %}" class="btn-outline" title="Logout">🚪 Logout</a>
+            </div>
+        {% else %}
+            <a href="{% url 'login' %}" class="btn-outline" title="Login">👤 Login</a>
+            <a href="{% url 'register' %}" class="btn" style="background: #4caf50;" title="Sign Up">✏️ Sign Up</a>
+        {% endif %}
+    </div>
+</header>
+
+<!-- ========== SEARCH BAR (TOP) ========== -->
+<div style="background: #f5f5f5; padding: 15px 20px; border-bottom: 2px solid #e0e0e0;">
+    <div style="max-width: 1400px; margin: 0 auto; display: flex; gap: 10px;">
+        <input type="text" id="topSearch" placeholder="Search products, seeds, fertilizers, tools..." 
+               style="flex: 1; padding: 12px 18px; border: 2px solid #ddd; border-radius: 4px; font-size: 15px; transition: all 0.3s ease;"
+               onmouseover="this.style.borderColor='#2e7d32'"
+               onmouseout="this.style.borderColor='#ddd'"
+               onkeypress="if(event.key==='Enter') performTopSearch()">
+        <button onclick="performTopSearch()" style="padding: 12px 28px; background: #2e7d32; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: all 0.3s ease; white-space: nowrap;"
+                onmouseover="this.style.background='#1b5e20'"
+                onmouseout="this.style.background='#2e7d32'">
+            🔍 Search
+        </button>
+    </div>
+</div>
+
+<!-- ========== NAVIGATION ========== -->
+<nav class="navbar">
+    <a href="/">🏠 Home</a>
+    <a href="/products/">📦 All Products</a>
+    <a href="/category/seeds/">🌱 Seeds</a>
+    <a href="/category/fertilizers/">🧪 Fertilizers</a>
+    <a href="/category/crop-protection/">🛡️ Crop Protection</a>
+    <a href="/category/equipment/">⚙️ Equipment</a>
+    <a href="/category/irrigation/">💧 Irrigation</a>
+    <a href="/category/animal-care/">🐄 Animal Care</a>
+    <a href="/cart/">🛒 Cart</a>
+</nav>
+
+<!-- ========== MAIN CONTENT ========== -->
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>🌾 About Apna Kishan Mall</h4>
+            <p>Your trusted online marketplace for agricultural products, tools, and equipment. Empowering farmers with quality products at affordable prices.</p>
+        </div>
+        <div class="footer-section">
+            <h4>Quick Links</h4>
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/products/">Products</a></li>
+                <li><a href="/cart/">Cart</a></li>
+                <li><a href="/admin/">Admin</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Categories</h4>
+            <ul>
+                <li><a href="/products/">Seeds</a></li>
+                <li><a href="/products/">Fertilizers</a></li>
+                <li><a href="/products/">Tools</a></li>
+                <li><a href="/products/">Equipment</a></li>
+            </ul>
+        </div>
+        <div class="footer-section">
+            <h4>Contact & Support</h4>
+            <ul>
+                <li><a href="#">📧 support@apnakishan.com</a></li>
+                <li><a href="#">📞 1-800-KISHAN-1</a></li>
+                <li><a href="#">📍 Pan India Delivery</a></li>
+                <li><a href="#">🕐 24/7 Support</a></li>
+            </ul>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 Apna Kishan Mall. All rights reserved. | Empowering Farmers with Quality Products 🌱</p>
+    </div>
+</footer>
+
+<!-- MAIN JS -->
+<script src="{% static 'js/script.js' %}"></script>
+
+<script>
+// Update cart count on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateCartCount();
+});
+
+function updateCartCount() {
+    fetch('/api/cart-count/')
+        .then(response => response.json())
+        .then(data => {
+            const cartCountElement = document.getElementById('cart-count');
+            if (cartCountElement) {
+                cartCountElement.textContent = data.count;
+            }
+        })
+        .catch(error => console.log('Error updating cart count:', error));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - Buy Seeds, Fertilizers & Farming Equipment | Apna Kishan Mall{% endblock %}
+
+{% block content %}
+
+<!-- ================= PROMOTIONAL BANNER ================= -->
+<div id="promotionalBanner" style="background: linear-gradient(135deg, #ff9800 0%, #ff6f00 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+    <div>
+        <h3 style="margin: 0 0 10px 0; font-size: 24px;">🎉 SPECIAL OFFER!</h3>
+        <p style="margin: 0; font-size: 16px;">Get <strong>30% OFF</strong> on all Fertilizers this week!</p>
+    </div>
+    <button onclick="closeBanner()" style="background: white; color: #ff6f00; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">Close</button>
+</div>
+
+<!-- ================= CAROUSEL IMAGE UPLOAD PANEL (ADMIN ONLY - HIDDEN BY DEFAULT) ================= -->
+<div id="carouselUploadPanel" style="background: #e8f5e9; padding: 20px; border-radius: 8px; margin-bottom: 20px; border-left: 5px solid #2e7d32; display: none;">
+    <h3 style="margin-top: 0; color: #2e7d32;">📸 Manage Carousel Images</h3>
+    <div id="uploadControls" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+        <!-- JavaScript will populate upload controls for each slide -->
+    </div>
+</div>
+
+<!-- ================= HERO SECTION WITH CAROUSEL ================= -->
+<section class="hero" id="heroSection" style="padding: 0; overflow: hidden; position: relative; border-radius: 8px;">
+    <!-- Image Carousel -->
+    <div id="heroCarousel" style="position: relative; width: 100%; height: 300px; background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); overflow: hidden; border-radius: 8px;">
+        <div id="carouselContent" style="display: flex; align-items: center; justify-content: space-around; height: 100%; padding: 40px 20px; text-align: center;">
+            <!-- Carousel items populated by JS -->
+        </div>
+        <!-- Carousel Navigation -->
+        <button onclick="prevCarousel()" style="position: absolute; left: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.8); border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 20px; transition: all 0.3s ease; z-index: 10;"
+                onmouseover="this.style.background='white'; this.style.transform='translateY(-50%) scale(1.1)'"
+                onmouseout="this.style.background='rgba(255,255,255,0.8)'; this.style.transform='translateY(-50%)'">
+            ❮
+        </button>
+        <button onclick="nextCarousel()" style="position: absolute; right: 20px; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.8); border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 20px; transition: all 0.3s ease; z-index: 10;"
+                onmouseover="this.style.background='white'; this.style.transform='translateY(-50%) scale(1.1)'"
+                onmouseout="this.style.background='rgba(255,255,255,0.8)'; this.style.transform='translateY(-50%)'">
+            ❯
+        </button>
+        <!-- Carousel Indicators -->
+        <div id="carouselIndicators" style="position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 10;">
+            <!-- Dots populated by JS -->
+        </div>
+    </div>
+
+    <!-- Hero Text Overlay -->
+    <div style="background: rgba(46, 125, 50, 0.95); padding: 30px 20px; text-align: center;">
+        <h1 style="margin: 0 0 10px 0; font-size: 32px; color: white;">Everything a Farmer Needs</h1>
+        <p id="heroSubtitle" style="margin: 0 0 20px 0; color: white; font-size: 16px;">
+            🌱 Seeds • 🧪 Fertilizers • 🔧 Tools • ⚙️ Equipment • 🥬 Organic Products
+        </p>
+        <a href="/products/" class="btn-primary" style="background: #ffeb3b; color: #2e7d32; padding: 12px 28px;">
+            🛍️ Explore All Products
+        </a>
+    </div>
+</section>
+
+<!-- ================= FEATURES SECTION ================= -->
+<section class="features" id="featuresSection" style="margin-top: 40px;">
+    <!-- JavaScript will populate this -->
+</section>
+
+<!-- ================= SEARCH SECTION ================= -->
+<section style="margin: 40px 0; text-align: center;">
+    <div style="max-width: 500px; margin: 0 auto; display: flex; gap: 10px;">
+        <input type="text" id="pageSearch" placeholder="Search products, seeds, fertilizers..." 
+               style="flex: 1; padding: 12px 18px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; outline: none;"
+               onkeypress="if(event.key==='Enter') performPageSearch()">
+        <button onclick="performPageSearch()" style="padding: 12px 28px; background: #2e7d32; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: all 0.3s ease;"
+                onmouseover="this.style.background='#1b5e20'"
+                onmouseout="this.style.background='#2e7d32'">
+            🔍 Search
+        </button>
+    </div>
+</section>
+
+<!-- ================= FEATURED PRODUCTS ================= -->
+<section style="margin: 50px 0;">
+    <h2 class="section-title">⭐ Featured Products</h2>
+    <div id="featuredProducts" class="product-grid" style="margin-top: 25px;">
+        <!-- JavaScript will populate this -->
+    </div>
+</section>
+
+<!-- ================= CATEGORY SECTION ================= -->
+<section class="categories">
+    <h2 class="section-title">🛒 Shop by Category</h2>
+
+    <div id="category-list" class="grid">
+        <!-- JavaScript will populate this -->
+    </div>
+</section>
+
+<!-- ================= TESTIMONIALS SECTION ================= -->
+<section style="margin: 50px 0;">
+    <h2 class="section-title">💬 What Farmers Say</h2>
+    <div id="testimonialsSection" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 25px;">
+        <!-- JavaScript will populate this -->
+    </div>
+</section>
+
+<!-- ================= DEALS & DISCOUNTS ================= -->
+<section style="margin: 50px 0;">
+    <h2 class="section-title">🎯 Hot Deals This Week</h2>
+    <div id="dealsSection" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 25px;">
+        <!-- JavaScript will populate this -->
+    </div>
+</section>
+
+<!-- ================= NEWSLETTER SECTION ================= -->
+<section style="background: linear-gradient(135deg, #2e7d32 0%, #4caf50 100%); color: white; padding: 50px 20px; border-radius: 8px; margin: 50px 0; text-align: center;">
+    <h2 style="margin-top: 0; font-size: 28px; margin-bottom: 10px;">📧 Subscribe to Our Newsletter</h2>
+    <p style="font-size: 16px; margin-bottom: 25px;">Get exclusive deals, farming tips, and product updates delivered to your inbox!</p>
+    <div style="max-width: 500px; margin: 0 auto; display: flex; gap: 10px;">
+        <input type="email" id="newsletterEmail" placeholder="Enter your email address..." 
+               style="flex: 1; padding: 14px 20px; border: none; border-radius: 4px; font-size: 16px;">
+        <button onclick="subscribeNewsletter()" style="padding: 14px 32px; background: #ffeb3b; color: #2e7d32; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; transition: all 0.3s ease;"
+                onmouseover="this.style.background='#fdd835'"
+                onmouseout="this.style.background='#ffeb3b'">
+            Subscribe
+        </button>
+    </div>
+</section>
+
+<!-- ================= FAQ SECTION ================= -->
+<section style="margin: 50px 0;">
+    <h2 class="section-title">❓ Frequently Asked Questions</h2>
+    <div id="faqSection" style="display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 25px;">
+        <!-- JavaScript will populate this -->
+    </div>
+</section>
+
+<!-- ================= WHY CHOOSE US ================= -->
+<section style="margin: 50px 0; padding: 40px; background: white; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+    <h2 class="section-title" style="margin-top: 0;">✨ Why Choose Apna Kishan Mall?</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 30px; margin-top: 30px;">
+        <div style="text-align: center;">
+            <div style="font-size: 50px; margin-bottom: 15px;">🌱</div>
+            <h3 style="margin-bottom: 10px; color: #2e7d32;">Farmer-Centric Approach</h3>
+            <p style="color: #666; line-height: 1.6;">Products specially selected for Indian farmers' needs</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 50px; margin-bottom: 15px;">🔒</div>
+            <h3 style="margin-bottom: 10px; color: #2e7d32;">Certified & Verified</h3>
+            <p style="color: #666; line-height: 1.6;">All products are certified and quality tested</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 50px; margin-bottom: 15px;">💬</div>
+            <h3 style="margin-bottom: 10px; color: #2e7d32;">Expert Advice</h3>
+            <p style="color: #666; line-height: 1.6;">Get guidance from agricultural experts 24/7</p>
+        </div>
+        <div style="text-align: center;">
+            <div style="font-size: 50px; margin-bottom: 15px;">🚀</div>
+            <h3 style="margin-bottom: 10px; color: #2e7d32;">Fast Innovation</h3>
+            <p style="color: #666; line-height: 1.6;">Latest farming technologies and products</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

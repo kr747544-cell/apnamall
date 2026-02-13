@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - Apna Kishan Mall{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <!-- Breadcrumb -->
+    <div style="margin-bottom: 20px; font-size: 14px; color: #666;">
+        <a href="/" style="text-decoration: none; color: #2e7d32;">Home</a> / 
+        <a href="/products/" style="text-decoration: none; color: #2e7d32;">Products</a> / 
+        <span>{{ product.name }}</span>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+        
+        <!-- ===== PRODUCT IMAGE GALLERY ===== -->
+        <div>
+            <!-- Main Image -->
+            <div style="background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%); border-radius: 8px; padding: 40px; display: flex; align-items: center; justify-content: center; min-height: 400px; margin-bottom: 20px; position: relative; overflow: hidden;">
+                {% if product.image %}
+                    <img id="mainImage" src="{{ product.image.url }}" alt="{{ product.name }}" style="max-width: 100%; max-height: 400px; object-fit: contain; cursor: zoom-in;" onclick="openImageModal(this.src)">
+                {% elif product.images.exists %}
+                    <img id="mainImage" src="{{ product.images.first.image.url }}" alt="{{ product.images.first.alt_text }}" style="max-width: 100%; max-height: 400px; object-fit: contain; cursor: zoom-in;" onclick="openImageModal(this.src)">
+                {% else %}
+                    <div style="font-size: 120px;">🌾</div>
+                {% endif %}
+            </div>
+
+            <!-- Thumbnail Gallery -->
+            {% if product.images.exists %}
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+                {% if product.image %}
+                <div style="border: 2px solid #2e7d32; border-radius: 4px; overflow: hidden; cursor: pointer;" onclick="changeMainImage('{{ product.image.url }}')">
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" style="width: 100%; height: 80px; object-fit: cover;">
+                </div>
+                {% endif %}
+                {% for img in product.images.all %}
+                <div style="border: 2px solid #ddd; border-radius: 4px; overflow: hidden; cursor: pointer;" onclick="changeMainImage('{{ img.image.url }}'); this.parentElement.querySelectorAll('div').forEach(d => d.style.borderColor='#ddd'); this.style.borderColor='#2e7d32';">
+                    <img src="{{ img.image.url }}" alt="{{ img.alt_text }}" style="width: 100%; height: 80px; object-fit: cover;">
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- ===== PRODUCT DETAILS ===== -->
+        <div>
+            <!-- Category & Rating -->
+            <div style="margin-bottom: 15px;">
+                <span style="display: inline-block; background: #2e7d32; color: white; padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; margin-right: 10px;">{{ product.category }}</span>
+                <span style="color: #ff9800; font-size: 14px;">⭐⭐⭐⭐⭐ (42 reviews)</span>
+            </div>
+
+            <!-- Product Name -->
+            <h1 style="margin: 0 0 15px 0; font-size: 32px; color: #212121; line-height: 1.2;">
+                {{ product.name }}
+            </h1>
+
+            <!-- SKU -->
+            {% if product.sku %}
+            <p style="color: #999; font-size: 12px; margin-bottom: 15px;">SKU: {{ product.sku }}</p>
+            {% endif %}
+
+            <!-- Price Section -->
+            <div style="margin-bottom: 25px; padding: 20px; background: #f5f5f5; border-radius: 8px;">
+                <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+                    <span style="font-size: 36px; font-weight: bold; color: #2e7d32;">₹{{ product.price }}</span>
+                    <span style="font-size: 20px; text-decoration: line-through; color: #999;">₹{% widthratio product.price 100 115 %}</span>
+                    <span style="background: #ff5722; color: white; padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 14px;">Save 15%</span>
+                </div>
+                <p style="margin: 0; color: #4caf50; font-weight: bold;">✓ FREE Shipping across India</p>
+            </div>
+
+            <!-- Stock Status -->
+            <div style="margin-bottom: 20px;">
+                {% if product.stock > 0 %}
+                    <p style="margin: 0; color: #4caf50; font-weight: bold;">
+                        <span style="font-size: 18px;">✓</span> In Stock ({{ product.stock }} units available)
+                    </p>
+                {% else %}
+                    <p style="margin: 0; color: #f44336; font-weight: bold;">Out of Stock</p>
+                {% endif %}
+            </div>
+
+            <!-- Quantity Selector -->
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; font-weight: bold; margin-bottom: 8px; color: #212121;">Quantity:</label>
+                <div style="display: flex; gap: 10px;">
+                    <div style="display: flex; border: 1px solid #ddd; border-radius: 4px; width: fit-content;">
+                        <button id="qty-minus" style="width: 40px; height: 40px; border: none; background: white; cursor: pointer; font-size: 18px;" onclick="updateQuantity(-1)">−</button>
+                        <input type="number" id="quantity" value="1" min="1" max="{{ product.stock }}" style="width: 60px; text-align: center; border: none; font-size: 16px; font-weight: bold;">
+                        <button id="qty-plus" style="width: 40px; height: 40px; border: none; background: white; cursor: pointer; font-size: 18px;" onclick="updateQuantity(1)">+</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add to Cart & Wishlist -->
+            <div style="display: flex; gap: 15px; margin-bottom: 30px;">
+                <button id="addToCartBtn" style="flex: 1; padding: 14px; background: #2e7d32; color: white; border: none; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='#1b5e20'; this.style.transform='scale(1.02)'" onmouseout="this.style.background='#2e7d32'; this.style.transform='scale(1)'" onclick="addToCart({{ product.id }})">
+                    🛒 Add to Cart
+                </button>
+                <button id="wishlistBtn" style="padding: 14px 24px; background: white; border: 2px solid #ff5252; color: #ff5252; border-radius: 4px; font-weight: bold; font-size: 16px; cursor: pointer; transition: all 0.3s ease;" onmouseover="this.style.background='#ffebee'" onmouseout="this.style.background='white'" onclick="toggleWishlist({{ product.id }}, '{{ product.name }}')">
+                    ❤️ Add to Wishlist
+                </button>
+            </div>
+
+            <!-- Why Buy Section -->
+            <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin-bottom: 25px;">
+                <h3 style="margin-top: 0; font-size: 16px; color: #212121; margin-bottom: 15px;">Why Buy from Apna Kishan Mall?</h3>
+                <ul style="list-style: none; padding: 0; margin: 0; font-size: 14px;">
+                    <li style="margin-bottom: 10px;">✅ 100% Genuine Products</li>
+                    <li style="margin-bottom: 10px;">✅ Best Price Guarantee</li>
+                    <li style="margin-bottom: 10px;">✅ Free Delivery Pan India</li>
+                    <li style="margin-bottom: 10px;">✅ 7-Day Easy Returns</li>
+                    <li style="margin-bottom: 10px;">✅ Expert Farmer Support</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PRODUCT DESCRIPTION & FEATURES ===== -->
+    <div style="background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-top: 30px;">
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 40px;">
+            <!-- Description -->
+            <div>
+                <h2 style="font-size: 22px; color: #212121; margin-top: 0; margin-bottom: 15px;">📋 Product Description</h2>
+                <p style="color: #666; line-height: 1.8; margin: 0; font-size: 16px;">
+                    {{ product.description }}
+                </p>
+                
+                {% if product.long_description %}
+                <div style="margin-top: 25px;">
+                    <h3 style="font-size: 18px; color: #212121; margin-bottom: 12px;">Detailed Information</h3>
+                    <p style="color: #666; line-height: 1.8; margin: 0; font-size: 15px;">
+                        {{ product.long_description }}
+                    </p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Features -->
+            {% if product.features_list %}
+            <div>
+                <h3 style="font-size: 18px; color: #212121; margin-top: 0; margin-bottom: 15px;">✨ Key Features</h3>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    {% for feature in product.features_list %}
+                    <li style="padding: 10px 0; border-bottom: 1px solid #eee; color: #555; font-size: 14px;">
+                        <span style="color: #2e7d32; font-weight: bold;">✓</span> {{ feature }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ===== ADDITIONAL INFORMATION ===== -->
+    <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px;">
+        <div style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0; color: #2e7d32; margin-bottom: 15px;">🚚 Shipping Information</h3>
+            <p style="margin: 0; color: #666; font-size: 14px;">
+                Free shipping on orders above ₹500. Delivery within 3-5 business days across India. Cash on Delivery available.
+            </p>
+        </div>
+
+        <div style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0; color: #2e7d32; margin-bottom: 15px;">🔄 Return & Exchange</h3>
+            <p style="margin: 0; color: #666; font-size: 14px;">
+                Easy 7-day returns. If you're not satisfied, return the product for a full refund or exchange.
+            </p>
+        </div>
+
+        <div style="background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            <h3 style="margin-top: 0; color: #2e7d32; margin-bottom: 15px;">💬 Customer Support</h3>
+            <p style="margin: 0; color: #666; font-size: 14px;">
+                24/7 support available. Chat with our experts for farming advice and product guidance.
+            </p>
+        </div>
+    </div>
+
+    <!-- ===== RELATED PRODUCTS ===== -->
+    <div style="margin-top: 50px;">
+        <h2 class="section-title">🛍️ You Might Also Like</h2>
+        
+        <div class="product-grid" style="margin-top: 25px;">
+            <div class="product-card">
+                <div class="product-card-image" style="background: linear-gradient(135deg, #2e7d32, #4caf50);">
+                    <div style="font-size: 60px;">🌱</div>
+                </div>
+                <div class="product-card-body">
+                    <div class="category">Seeds</div>
+                    <h3>Hybrid Wheat Seeds</h3>
+                    <div class="rating">⭐⭐⭐⭐⭐ (38 reviews)</div>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 10px;">Premium hybrid wheat seeds for better yield</p>
+                    <div>
+                        <span class="price">₹450</span>
+                        <span class="discount" style="margin-left: 8px;">Save 12%</span>
+                    </div>
+                    <div style="margin: 10px 0; font-size: 12px; color: #ff9800;">
+                        ✓ Stock: 156 units
+                    </div>
+                    <a href="/add-to-cart/1/" class="btn-primary" style="display: block;">🛒 Add to Cart</a>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-card-image" style="background: linear-gradient(135deg, #ff9800, #ffb74d);">
+                    <div style="font-size: 60px;">🧪</div>
+                </div>
+                <div class="product-card-body">
+                    <div class="category">Fertilizers</div>
+                    <h3>Organic Compost Mix</h3>
+                    <div class="rating">⭐⭐⭐⭐⭐ (51 reviews)</div>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 10px;">100% organic fertilizer for all crops</p>
+                    <div>
+                        <span class="price">₹599</span>
+                        <span class="discount" style="margin-left: 8px;">Save 18%</span>
+                    </div>
+                    <div style="margin: 10px 0; font-size: 12px; color: #ff9800;">
+                        ✓ Stock: 243 units
+                    </div>
+                    <a href="/add-to-cart/2/" class="btn-primary" style="display: block;">🛒 Add to Cart</a>
+                </div>
+            </div>
+
+            <div class="product-card">
+                <div class="product-card-image" style="background: linear-gradient(135deg, #2196f3, #64b5f6);">
+                    <div style="font-size: 60px;">💧</div>
+                </div>
+                <div class="product-card-body">
+                    <div class="category">Irrigation</div>
+                    <h3>Drip Irrigation Kit</h3>
+                    <div class="rating">⭐⭐⭐⭐⭐ (29 reviews)</div>
+                    <p style="font-size: 13px; color: #666; margin-bottom: 10px;">Complete drip system for water conservation</p>
+                    <div>
+                        <span class="price">₹1299</span>
+                        <span class="discount" style="margin-left: 8px;">Save 20%</span>
+                    </div>
+                    <div style="margin: 10px 0; font-size: 12px; color: #ff9800;">
+                        ✓ Stock: 87 units
+                    </div>
+                    <a href="/add-to-cart/3/" class="btn-primary" style="display: block;">🛒 Add to Cart</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Image Modal -->
+    <div id="imageModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; align-items: center; justify-content: center;">
+        <span onclick="closeImageModal()" style="position: absolute; top: 20px; right: 30px; color: white; font-size: 40px; font-weight: bold; cursor: pointer;">&times;</span>
+        <img id="modalImage" src="" alt="" style="max-width: 90%; max-height: 90%;">
+    </div>
+</div>
+
+<script>
+function updateQuantity(change) {
+    let qtyInput = document.getElementById('quantity');
+    let currentQty = parseInt(qtyInput.value) || 1;
+    let maxQty = parseInt(qtyInput.getAttribute('max')) || 999;
+    let newQty = Math.max(1, Math.min(maxQty, currentQty + change));
+    qtyInput.value = newQty;
+}
+
+function changeMainImage(imageSrc) {
+    document.getElementById('mainImage').src = imageSrc;
+}
+
+function openImageModal(imageSrc) {
+    let modal = document.getElementById('imageModal');
+    let modalImage = document.getElementById('modalImage');
+    modalImage.src = imageSrc;
+    modal.style.display = 'flex';
+}
+
+function closeImageModal() {
+    document.getElementById('imageModal').style.display = 'none';
+}
+
+function addToCart(productId) {
+    let qty = parseInt(document.getElementById('quantity').value) || 1;
+    let productName = '{{ product.name }}';
+    
+    // Show notification
+    showNotification('✓ ' + qty + ' item(s) of ' + productName + ' added to cart!', 'success');
+    
+    // Redirect to add to cart
+    setTimeout(() => {
+        window.location.href = '/add-to-cart/' + productId + '/';
+    }, 1000);
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    const bgColor = type === 'success' ? '#4caf50' : '#2196f3';
+    
+    notification.style.cssText = `
+        position: fixed;
+        top: 100px;
+        right: 20px;
+        background: ${bgColor};
+        color: white;
+        padding: 16px 24px;
+        border-radius: 4px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        z-index: 10000;
+        font-weight: 500;
+        animation: slideInRight 0.3s ease;
+        max-width: 400px;
+    `;
+    notification.textContent = message;
+    document.body.appendChild(notification);
+    
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Add keyframes
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes slideInRight {
+        from { transform: translateX(400px); opacity: 0; }
+        to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes slideOutRight {
+        from { transform: translateX(0); opacity: 1; }
+        to { transform: translateX(400px); opacity: 0; }
+    }
+`;
+document.head.appendChild(style);
+
+// Wishlist functionality
+function toggleWishlist(productId, productName) {
+    fetch(`/toggle-wishlist/${productId}/`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const wishlistBtn = document.getElementById('wishlistBtn');
+        if (data.added) {
+            wishlistBtn.style.background = '#ffcdd2';
+            wishlistBtn.textContent = '❤️ In Wishlist';
+            showNotification(data.message, '#e91e63');
+        } else {
+            wishlistBtn.style.background = 'white';
+            wishlistBtn.textContent = '❤️ Add to Wishlist';
+            showNotification(data.message, '#ff9800');
+        }
+        updateWishlistCount();
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showNotification('Error updating wishlist', '#f44336');
+    });
+}
+
+function updateWishlistCount() {
+    fetch('/api/wishlist-count/')
+    .then(response => response.json())
+    .then(data => {
+        const wishlistBadge = document.querySelector('.wishlist-badge');
+        if (wishlistBadge) {
+            wishlistBadge.textContent = data.count;
+        }
+    });
+}
+
+// Check if product is in wishlist on page load
+document.addEventListener('DOMContentLoaded', function() {
+    fetch(`/api/wishlist-count/`)
+    .then(response => response.json())
+    .then(data => {
+        // You can store this for later use if needed
+    });
+});
+</script>
+
+{% endblock %}
